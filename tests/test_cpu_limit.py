@@ -107,7 +107,8 @@ assert seen and set(seen.values()) == {'1'}, seen
 
 
 @pytest.mark.parametrize('module, psutil', [
-    *((module, 'installed') for module in ('facet', 'api', 'models.model_manager', 'database', 'validate_db', 'calibrate')),
+    *((module, 'installed') for module in ('facet', 'api', 'models.model_manager', 'model_server', 'database', 'validate_db',
+                                                     'calibrate')),
     ('facet', 'missing'), ('api', 'missing'),
 ])
 def test_the_limit_is_set_before_numpy_and_pytorch_load(module, psutil):

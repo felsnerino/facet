@@ -149,6 +149,8 @@ class TestMonitorEvictsOnlyBelowTheReserve:
             return _reading(92.0, base_available + freed)
 
         class _Cfg:
+            config = {}
+
             def get_model_config(self):
                 return {'vram_profile': 'legacy', 'keep_in_ram': 'auto',
                         'profiles': {'legacy': {}}}

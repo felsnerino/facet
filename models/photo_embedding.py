@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from models.remote_models import RemoteEmbedder
 from utils.photo_pixels import as_pil, as_processor_image
 
 
@@ -18,7 +19,7 @@ def embed_photos(model_dict: dict, photos: list, device: str) -> Any:
     import torch
 
     model = model_dict['model']
-    if hasattr(model, 'embed_photos'):   # it runs on a model server
+    if isinstance(model, RemoteEmbedder):
         return torch.from_numpy(model.embed_photos(photos))
 
     preprocess = model_dict['preprocess']

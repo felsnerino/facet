@@ -29,6 +29,7 @@ if _script_dir not in sys.path:
     sys.path.insert(0, _script_dir)
 
 import library_telemetry  # noqa: E402,F401  (before any library that reads these variables)
+import utils.cpu_limit  # noqa: E402,F401  (before NumPy, which reads the limit only once)
 import numpy as np  # noqa: E402
 from fastapi import Depends, FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402

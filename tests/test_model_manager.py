@@ -69,6 +69,8 @@ def _make_config(profile: str = 'legacy', keep_in_ram: str = 'auto'):
     """Return a minimal ``ScoringConfig``-like double for ``ModelManager``."""
 
     class _Cfg:
+        config = {}
+
         def get_model_config(self):
             return {
                 'vram_profile': profile,

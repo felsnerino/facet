@@ -46,6 +46,8 @@ def _make_config(keep_in_ram='auto', **extra):
     }
 
     class _Cfg:
+        config = {}
+
         def get_model_config(self):
             return dict(model_config)
 

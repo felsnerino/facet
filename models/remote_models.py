@@ -30,6 +30,8 @@ from urllib import error as urllib_error
 from urllib import request as urllib_request
 from urllib.parse import quote, urlparse
 
+import utils.cpu_limit  # noqa: F401  (before NumPy, which reads the limit only once)
+
 import numpy as np
 
 from utils.photo_pixels import PhotoPixels

@@ -178,10 +178,13 @@ class TestRequests:
         from models.photo_embedding import embed_photos
 
         rows = np.random.default_rng(1).random((3, 1152), dtype=np.float32)
-        manager.available['clip']['model'].embed_photos = lambda photos: rows
-        answer = embed_photos(client.model('clip', manager.get_clip_config()), [_photo(i) for i in range(3)], 'cpu')
+        local = {'model': SimpleNamespace(encode_image=lambda inputs: torch.from_numpy(rows)),
+                 'preprocess': lambda image: torch.zeros(1), 'backend': 'open_clip'}
+        manager.available['clip'] = local
+        photos = [_photo(i) for i in range(3)]
+        answer = embed_photos(client.model('clip', manager.get_clip_config()), photos, 'cpu')
         assert isinstance(answer, torch.Tensor)
-        assert np.array_equal(answer.numpy(), rows)
+        assert np.array_equal(answer.numpy(), embed_photos(local, photos, 'cpu').numpy())
 
 
 class RemoteScores:

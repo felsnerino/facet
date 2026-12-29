@@ -479,6 +479,8 @@ class TestOverlapGate:
             return EffectiveMemory(256 * GIB, 0, reading['available'], 10.0)
 
         class _Cfg:
+            config = {}
+
             def get_model_config(self):
                 return {'vram_profile': 'legacy', 'keep_in_ram': 'auto',
                         'ram_cache_reserve_gb': 2.0,
