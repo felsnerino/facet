@@ -2873,6 +2873,32 @@ The backend drives captions (`--generate-captions` and `/api/caption`), the VLM 
 
 Photos are reduced to about 0.4 megapixels before they are sent, the same limit as for the built-in Qwen3 and Qwen3.5 models. For Ollama, Facet also switches off the model's thinking, which would use up the short answer. The `openai_compatible` servers have no common field for this, so switch thinking off on the server if the model has it on by default (vLLM: `--default-chat-template-kwargs '{"enable_thinking": false}'`).
 
+## Model Server
+
+Runs the scoring models on another computer. The Facet that holds the photos and the database can then sit on a small machine without a graphics card. See [Deployment](DEPLOYMENT.md#models-on-another-computer) for the setup of both sides.
+
+```json
+{
+  "model_server": {
+    "url": "",
+    "token_env": "FACET_MODEL_SERVER_TOKEN",
+    "models": "all",
+    "timeout_seconds": 300
+  }
+}
+```
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `url` | `""` | Address of the server, for example `http://gpu-box:5050`. Empty: all models run on this computer |
+| `token_env` | `"FACET_MODEL_SERVER_TOKEN"` | Name of the environment variable that holds the shared token (never the token itself) |
+| `models` | `"all"` | `"all"`, or a list of the models to run there: `clip`, `insightface`, `faces_permissive`, `saliency`, `topiq`, `topiq_iaa`, `topiq_nr_face`, `liqe`, `hyperiqa`, `dbcnn`, `musiq`, `musiq-koniq`, `clipiqa+`, `aesthetic_v25`, `deqa` |
+| `timeout_seconds` | `300` | How long one request may take. The first load of a model may take 30 minutes, because it can include the download |
+
+It applies to scans and to `--pass`. The `--recompute-*` commands, SAMP-Net, Q-ReAlign, text search and the vision taggers run on this computer; for tags, captions and critiques from a vision model on another computer, see [VLM Backend](#vlm-backend). The CLIP model of the `legacy` and `8gb` profiles also stays here, because it encodes the search text too.
+
+Both sides need the same models and settings. Before the first photo, Facet compares the embedding model, the face settings and the subject settings. If they differ, it names the difference and records the photos for `--retry-failed`.
+
 ## Distortion Attributes
 
 Advisory distortion labels. `--recompute-distortions` compares each photo's stored CLIP/SigLIP embedding with prompts for common defects (motion blur, color cast, oversharpening, …) and stores the likely ones. They never affect the score; they show as warning chips in the critique dialog.

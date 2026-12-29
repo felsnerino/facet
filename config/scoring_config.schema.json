@@ -245,6 +245,21 @@
         }
       }
     },
+    "model_server": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string" },
+        "token_env": { "type": "string" },
+        "models": {
+          "oneOf": [
+            { "const": "all" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
+        "timeout_seconds": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
     "vlm_backend": {
       "type": "object",
       "properties": {

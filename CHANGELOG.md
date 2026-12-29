@@ -4,6 +4,10 @@ All notable changes to Facet are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **The scoring models can run on another computer** ([Models on Another Computer](docs/DEPLOYMENT.md#models-on-another-computer)). Start `python model_server.py` on the one with the graphics card, or on a Mac, and set `model_server.url` on the one with the library. It is off by default. The server needs no access to your photo folders, keeps photos in memory only and asks for a token.
+
 ### Fixed
 
 - **Tag filters and tag lists stay complete while `--migrate-tags` runs**, and after an interrupted run. The tag table is now replaced in one step (#721, thanks @ch1y0q).

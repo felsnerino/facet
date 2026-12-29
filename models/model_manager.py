@@ -11,6 +11,7 @@ import math
 from typing import Callable, Dict, List, Sequence
 
 import licensing
+from models.remote_models import RemoteModelClient, RemoteModelError, result_settings
 from models.weights import SAMP_NET_DEFAULT_PATH, pretrained_model_path
 from utils.detection import DEFAULT_FACE_THUMBNAIL_QUALITY
 from utils.pil_preprocessing import keep_channels_last
@@ -165,7 +166,7 @@ class ModelManager:
     _HOST_OS_RESERVE_GB = 1.0
     _RAM_PER_DECLARED_GB = 1.6
 
-    def __init__(self, config, memory_provider=None):
+    def __init__(self, config, memory_provider=None, use_model_server=True):
         """
         Initialize the model manager.
 
@@ -178,6 +179,8 @@ class ModelManager:
                 test injects a fake instead of patching a global. ``None``
                 reads ``utils.system_memory.effective_memory`` at the moment
                 of each call.
+            use_model_server: Whether ``model_server`` of the config applies.
+                The server itself passes False: it runs the models.
         """
         self._memory_provider = memory_provider
         self.config = config
@@ -197,6 +200,7 @@ class ModelManager:
         self._cache_misses = 0
 
         self._cpu_plan = None
+        self.model_server = RemoteModelClient.from_config(config.config) if use_model_server else None
 
         # Get model configuration
         model_config = config.get_model_config()
@@ -248,6 +252,29 @@ class ModelManager:
         if provider is None:
             from utils.system_memory import effective_memory as provider
         return provider().available
+
+    def is_remote(self, model_name: str) -> bool:
+        """Whether the configured model server runs ``model_name``.
+
+        The CLIP model of the legacy and 8gb profiles stays here: it encodes text too, and the
+        tags, moments and searches of this machine need that half.
+        """
+        server = getattr(self, 'model_server', None)   # absent on a manager built without __init__
+        if server is None or model_name not in server.models:
+            return False
+        return model_name != 'clip' or self.get_clip_config().get('backend') == 'transformers'
+
+    def _load_remote(self, model_name: str):
+        """The stand-in for a model that the model server runs, or None when the server cannot."""
+        clip_config = self.get_clip_config()
+        try:
+            self.model_server.load(model_name, result_settings(model_name, self.config, clip_config))
+        except RemoteModelError as e:
+            logger.error("%s", e)
+            return None
+        self.models[model_name] = self.model_server.model(model_name, clip_config)
+        logger.info("%s runs on the model server %s", model_name, self.model_server.url)
+        return self.models[model_name]
 
     def is_resident_or_cached(self, model_name: str) -> bool:
         """Whether ``model_name`` is loaded or parked in the RAM cache.
@@ -618,7 +645,7 @@ class ModelManager:
 
     def is_cacheable_model(self, model_name: str) -> bool:
         """Whether ``model_name`` may ever be cached to CPU RAM, before any memory check."""
-        if self.keep_in_ram == 'never':
+        if self.keep_in_ram == 'never' or ModelManager.is_remote(self, model_name):
             return False
         # Native Q-ReAlign: a CUDA scan parks it like any other model, if the RAM is
         # there (_can_cache_to_ram). Off CUDA nothing is parked: a cached model stays
@@ -947,6 +974,8 @@ class ModelManager:
         model_name = ModelManager._model_key(model_name)
         if model_name in self.models:
             return self.models[model_name]
+        if ModelManager.is_remote(self, model_name):
+            return self._load_remote(model_name)
 
         cached = self._restore_from_cache(model_name)
         if cached is not None:
@@ -1522,6 +1551,8 @@ class ModelManager:
 
     def _vram_alone_and_held(self, model_name: str) -> tuple[float, float]:
         """GB a model needs when it runs alone, and the part it holds while another one runs."""
+        if ModelManager.is_remote(self, model_name):
+            return 0.0, 0.0
         if model_name in ('qrealign', 'qrealign_quality') and self._qrealign_is_lite():
             return self.QREALIGN_LITE_VRAM_GB, self.QREALIGN_LITE_VRAM_GB
         if model_name == 'clip' and self.get_clip_config().get('backend') != 'transformers':
@@ -1564,6 +1595,8 @@ class ModelManager:
 
     def get_model_ram(self, model_name: str) -> float:
         """Get RAM requirement for CPU execution in GB."""
+        if ModelManager.is_remote(self, model_name):
+            return 0.0
         if model_name in ('qrealign', 'qrealign_quality') and self._qrealign_is_lite():
             return self.QREALIGN_LITE_RAM_GB
         return self.MODEL_RAM_REQUIREMENTS.get(model_name, 2.0)

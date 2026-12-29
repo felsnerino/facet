@@ -1017,7 +1017,8 @@ The edition password and user roles are set in `scoring_config.json`; see
 
 > No local GPU? Point VLM tagging, captions and critique at a remote Ollama or
 > OpenAI-compatible server with `vlm_backend` in `scoring_config.json`. Those features then
-> work on the `legacy`/`8gb` profiles too.
+> work on the `legacy`/`8gb` profiles too. The scoring models can run on another computer as
+> well: see [Models on Another Computer](DEPLOYMENT.md#models-on-another-computer).
 
 ## Troubleshooting dependency conflicts
 

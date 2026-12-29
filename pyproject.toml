@@ -204,6 +204,7 @@ Discussions = "https://github.com/ncoevoet/facet/discussions"
 [project.scripts]
 facet = "facet:main"
 facet-viewer = "viewer:main"
+facet-model-server = "model_server:main"
 facet-db = "database:main"
 facet-tag = "tag_existing:main"
 facet-doctor = "diagnostics:main"
@@ -240,7 +241,7 @@ ignore_missing_imports = true
 warn_unused_ignores = false
 
 [tool.setuptools]
-py-modules = ["facet", "cli_args", "viewer", "database", "tag_existing", "calibrate", "validate_db", "diagnostics", "config_resolve", "int_affinity", "licensing", "metric_columns", "tag_query", "score_presence", "library_telemetry"]
+py-modules = ["facet", "cli_args", "viewer", "model_server", "database", "tag_existing", "calibrate", "validate_db", "diagnostics", "config_resolve", "int_affinity", "licensing", "metric_columns", "tag_query", "score_presence", "library_telemetry"]
 
 [tool.setuptools.packages.find]
 include = [

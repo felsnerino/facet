@@ -519,6 +519,42 @@ services:
 
 To choose the number for NumPy and PyTorch yourself, set `OMP_NUM_THREADS` under `environment:`.
 
+## Models on Another Computer
+
+A scan can leave the scoring models to a second computer, for example one with a graphics card or a Mac. The Facet with the library decodes the photos, asks that computer for scores, faces and embeddings, and writes the database. The second computer needs no access to the photo folders or the database.
+
+**1. On the computer that runs the models**, [install Facet](INSTALLATION.md) and start the server with a token of your choice:
+
+```bash
+export FACET_MODEL_SERVER_TOKEN="$(openssl rand -hex 32)"
+echo "$FACET_MODEL_SERVER_TOKEN"     # the other side needs it too
+export FACET_VRAM_PROFILE=16gb
+python model_server.py --host 0.0.0.0
+```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--host` | `127.0.0.1` | Address to listen on. Without a token, only this computer is allowed |
+| `--port` | `5050` | Port |
+| `--config` | as for Facet | Path to `scoring_config.json` |
+| `--token-env` | `FACET_MODEL_SERVER_TOKEN` | Environment variable that holds the token |
+| `--photo-memory-gb` | `4` | Memory for photos. The least recently used photo goes first |
+| `--idle-minutes` | `30` | Unload the models after this time without a request; `0` keeps them |
+
+**2. On the computer with the library**, set the same token and profile in the environment and the address in `scoring_config.json`:
+
+```json
+{ "model_server": { "url": "http://gpu-box:5050" } }
+```
+
+Name the profile on both sides, also where there is no graphics card: `auto` would choose `legacy` there, which uses another embedding model than `16gb`. [Model Server](CONFIGURATION.md#model-server) lists the settings and the models that can move.
+
+`GET /health` answers without a token and names the version, the device and the loaded models.
+
+- **Privacy:** the server keeps photos in memory only, and drops them five minutes after the last request. It writes neither photos nor results to disk or to its log.
+- **Network:** each photo travels once per scan, as decoded pixels: about 72 MB for 24 megapixels, or 0.7 seconds on a gigabit network. The connection is not encrypted. Keep it inside your own network, or put a reverse proxy with HTTPS in front.
+- **Outages:** a scan waits up to 90 seconds for a server that does not answer, for example during a restart. After that, the photos of the current chunk are recorded for `--retry-failed`.
+
 ## Windows (WSL2) with an NVIDIA GPU
 
 Run the GPU scoring and viewer stack in Docker on Windows via WSL2, without Docker

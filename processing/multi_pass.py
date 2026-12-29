@@ -33,6 +33,7 @@ from db.scoring_overrides import get_photo_scoring_overrides
 from db.tags import sort_by_stored_vectors
 from exiftool.exiftool_batch import EXIF_META_COLUMNS
 from models.model_manager import UNIFIED_MEMORY_ACCELERATOR, ModelManager, card_gb
+from models.remote_models import RemoteModelClient, RemoteModelError
 from models.tagger import VisionTagSorter, build_vision_tag_sorter
 from processing import stage_timing
 from processing.routing import (
@@ -44,7 +45,7 @@ from utils.composition_input import composition_input
 from utils.image_bounds import bound_to_inference_size
 from utils.network_files import NetworkReadAhead
 from utils.path_cache import cached_resolve
-from utils.photo_pixels import PhotoPixels, as_pil, as_processor_image
+from utils.photo_pixels import PhotoPixels, as_pil
 from utils.prepare_ahead import (
     AheadGate, StoppedForRoom, note_error, out_of_memory_errors, stop_at_out_of_memory, wait_in_slices)
 from utils.detection import detect_silhouette
@@ -999,6 +1000,9 @@ class ChunkedMultiPassProcessor:
             supplementary.discard('faces_permissive')
             if self._qrealign_is_primary():
                 supplementary.discard('qrealign')
+        if isinstance(getattr(self.model_manager, 'model_server', None), RemoteModelClient):
+            # Set up on purpose, so a failure is an outage: retry the photos, do not save them without the values.
+            supplementary = {name for name in supplementary if not self.model_manager.is_remote(name)}
         return supplementary
 
     def _unload_group(self, model_group: List[str], loaded_models: Dict[str, Any], stay=frozenset()):
@@ -2186,32 +2190,14 @@ class ChunkedMultiPassProcessor:
         """CLIP pass: extract embeddings and aesthetic scores."""
         _ensure_imports()
 
-        clip_model = model_dict['model']
-        preprocess = model_dict['preprocess']
-        backend = model_dict.get('backend', 'open_clip')
-        device = self.model_manager.device
+        from models.photo_embedding import embed_photos
 
+        device = self.model_manager.device
         photos = [img['pixels'] for img in images.values()]
         paths = list(images.keys())
 
         with torch.no_grad():
-            if backend == 'transformers':
-                # One photo per call, so that only one full-size Pillow image (made for a transparent
-                # colour) exists at a time. SigLIP 2's processor works photo by photo anyway.
-                rows = [preprocess(images=[as_processor_image(photo)], return_tensors="pt", padding=True)
-                        for photo in photos]
-                inputs = {k: torch.cat([row[k] for row in rows]).to(device) for k in rows[0]}
-                del rows
-                features = clip_model.get_image_features(**inputs)
-                if not isinstance(features, torch.Tensor):
-                    features = features.pooler_output
-            else:
-                inputs = torch.stack([preprocess(as_pil(photo)) for photo in photos]).to(device)
-                if device == 'cuda' and next(clip_model.parameters()).dtype == torch.float16:
-                    inputs = inputs.half()
-                features = clip_model.encode_image(inputs)
-
-            features_normalized = torch.nn.functional.normalize(features, dim=-1)
+            features_normalized = embed_photos(model_dict, photos, device)
             embeddings = features_normalized.cpu().numpy()
 
             # Get aesthetic scores using MLP head (only available with 768-dim ViT-L-14)
@@ -2582,7 +2568,7 @@ class ChunkedMultiPassProcessor:
                         results[path]['topiq_score'] = score
         except Exception as e:
             licensing.reraise_if_refused()
-            if not supplementary:
+            if not supplementary or isinstance(e, RemoteModelError):
                 # _process_chunk logs it and records the chunk retryable.
                 raise
             note_error(e)
