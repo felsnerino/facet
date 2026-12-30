@@ -8,8 +8,34 @@ All notable changes to Facet are documented in this file.
 
 - **The scoring models can run on another computer** ([Models on Another Computer](docs/DEPLOYMENT.md#models-on-another-computer)). Start `python model_server.py` on the one with the graphics card, or on a Mac, and set `model_server.url` on the one with the library. It is off by default. The server needs no access to your photo folders, keeps photos in memory only and asks for a token.
 
+## [1.38.0] "Hors-champ" — 2026-12-30
+
+### Added
+
+- **A page for your add-ons** ([Install an add-on](docs/ADDONS.md#install-an-add-on)). **Add-ons** in the user menu lists the installed add-ons with what each may do, says why Facet refuses one, and creates and revokes their tokens. Until now this took `curl`.
+- **"Open in…" hands a photo or a detected set to an add-on** ([Open a photo in an add-on](docs/VIEWER.md#open-a-photo-in-an-add-on)). It is on the photo page, in the context menu of the gallery and on the brackets and panoramas in Culling, once an installed add-on names a page of its own. The page opens in a new tab with the path of the photo and the language of Facet. Facet still starts no add-on.
+- **Add-ons can ask for three more permissions** ([Permissions](docs/ADDONS.md#permissions)): `captions.write` writes captions, `albums.write` creates, fills and empties albums, and `sets.write` corrects detected brackets and panoramas. `photos.read` now includes the search by meaning, also for tokens made before.
+
 ### Fixed
 
+- **Adding photos to an album leaves out those your account cannot see.** On a multi-user install, a path in another account's folder was stored in the album and counted as added.
+
+### Security
+
+- **Dependency bumps closing the open Dependabot alerts.** `pyarrow` 27.0.0 in the Docker images and the macOS app, as on Windows already, for an out-of-bounds write in the Brotli decoder it bundles. Facet reads no file through `pyarrow`; it comes with other packages. `minimatch` 11.0.31 in the build tools of the client, for a slow compile of crafted patterns.
+
+## [1.37.0] "Ligne d'horizon" — 2026-12-30
+
+### Added
+
+- **Add-ons and assistants can list the detected sets.** `list_sets` names every bracket, panorama and HDR panorama, and `get_set` lists all its frames with their exposure. Both need only the `photos.read` permission.
+- **A photo an add-on made from others shows them, and they show it** ([Photos made from others](docs/VIEWER.md#photos-made-from-others)). The page of a merged panorama or bracket lists its frames, and the page of each frame lists the photos made from it. Facet does not hide such a photo as a copy of its frames or offer it against them in Culling, and scans it at once where scans may start from the viewer. Add-ons need the new permission `made_from.write` for it.
+- **Add-ons have their own guide** ([Add-ons](docs/ADDONS.md)): which ones exist, how to install one, what each permission allows, how to write one and how to get it listed. New in the list: [facet-merge](https://github.com/ncoevoet/facet-merge), which merges the brackets and panoramas Facet detected.
+
+### Fixed
+
+- **Python plugins can use dataclasses with postponed annotations** (#722, thanks @ch1y0q). Such a plugin failed to load before. A plugin file with a name that Facet uses itself, such as `json.py`, now logs a warning.
+- **Built-in actions and webhooks respect an aggregate score of zero** when the event carries a second score (#722, thanks @ch1y0q).
 - **Tag filters and tag lists stay complete while `--migrate-tags` runs**, and after an interrupted run. The tag table is now replaced in one step (#721, thanks @ch1y0q).
 - **Guests can pick photos in a shared album even when the browser blocks storage** for their name (#721, thanks @ch1y0q).
 - **Culling retries interrupted panorama detection checks.** If the result is uncertain, the reminder to run detection stays visible. A successful run leaves later corrections pending (#721, thanks @ch1y0q).

@@ -373,7 +373,7 @@ Cliquez sur une photo pour l'ouvrir. Pour sélectionner, appuyez sur **Sélectio
 **Menu contextuel.** Clic droit sur une photo, ou donnez-lui le focus et appuyez sur Maj+F10 / la touche Menu.
 
 - Sur une photo faisant partie d'une sélection de plusieurs photos, il agit sur toute la sélection avec les actions de la barre (sauf Inverser et Tout sélectionner), y compris **Modifier les mots-clés**.
-- Sur toute autre photo, il agit sur cette photo seule et ajoute Ouvrir la photo, Similaires, Pourquoi ce score ?, Écrire les métadonnées dans le fichier et Assigner un visage à une personne (quand la photo a des visages non assignés), selon leurs conditions d'accès.
+- Sur toute autre photo, il agit sur cette photo seule et ajoute Ouvrir la photo, Ouvrir dans… (quand un [module](#ouvrir-une-photo-dans-un-module) a une page), Similaires, Pourquoi ce score ?, Écrire les métadonnées dans le fichier et Assigner un visage à une personne (quand la photo a des visages non assignés), selon leurs conditions d'accès.
 - Trier une photo depuis le menu ne retire que cette photo de la sélection.
 - Non proposé sur les appareils tactiles (`hover: none` et `pointer: coarse`) ; utilisez-y la feuille Actions.
 
@@ -422,6 +422,22 @@ Un outil d'IA peut ajouter à la bibliothèque une copie retouchée d'une photo 
 - La galerie marque une retouche d'un ✨ **IA** en haut de sa vignette. ✨ est réservé à ce qu'une IA a produit ou choisi.
 - Une retouche rejoint toujours la rafale de son original : l'import l'y place et chaque scan suivant l'y garde, quelle que soit son heure de prise de vue. « Meilleure de la rafale » montre la mieux notée, la retouche ou l'original, sauf si la détection des doublons la masque, si vous avez gardé ou rejeté l'une des deux ou si vous avez déjà trié la rafale.
 - Sur la page de la photo, la bande de la rafale montre d'abord les vues que la galerie garde, puis les retouches IA, marquées ✨ **IA**, et enfin les clignements qu'elle masque, marqués **CLIN**.
+
+### Photos faites à partir d'autres
+
+Un module qui fusionne des photos, comme [facet-merge](ADDONS.md#facet-merge), indique à Facet celles qu'il a utilisées. La page de la nouvelle photo montre alors **Créée à partir de N photos**, et la page de chacune de celles-ci **A servi à créer N photos**. Cliquez sur une image pour l'ouvrir.
+
+- Une telle photo reste seule : Facet ne la masque pas comme doublon des photos dont elle est issue et ne la met pas dans leur rafale, leur bracketing ou leur panorama, et le **Tri** ne la propose jamais comme choix face à elles. Si elle était déjà dans un de leurs groupes quand le module la relie, elle en sort aussitôt, sauf d'un bracketing ou d'un panorama où vous l'avez mise vous-même.
+- Facet analyse la nouvelle photo tout de suite si vous pouvez lancer des analyses depuis la visionneuse (`viewer.features.show_scan_button`), sinon à la prochaine analyse.
+- Facet lui-même ne fusionne rien.
+
+### Ouvrir une photo dans un module
+
+**Ouvrir dans…** confie une photo à un [module](ADDONS.md) qui a sa propre page, par exemple pour la fusionner. Vous le trouvez sur la page de la photo, dans le menu contextuel d'une photo de la galerie, et sur les bracketings et panoramas du **Tri**. La page s'ouvre dans un nouvel onglet avec le chemin de la photo (pour une série, celui d'une de ses photos) et la langue de Facet.
+
+- Il apparaît dès qu'un module installé indique une page, et seulement là où la page **Modules complémentaires** du menu utilisateur s'ouvre aussi pour vous.
+- Un module dont la page est sur `localhost` ne s'ouvre que dans un navigateur de l'ordinateur qui l'exécute.
+- Facet ne démarre aucun module : si la page ne se charge pas, démarrez d'abord le module.
 
 ### Liste épinglée par l'assistant
 

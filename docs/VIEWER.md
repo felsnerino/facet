@@ -375,7 +375,7 @@ Click a photo to open it. To select, press **Select** in the toolbar (or press S
 **Context menu.** Right-click a photo, or focus it and press Shift+F10 / the Menu key.
 
 - On a photo inside a multi-photo selection, it acts on the whole selection with the bar's actions (except Invert and Select all), including **Edit tags**.
-- On any other photo, it acts on that photo only and adds Open photo, Find Similar, Why This Score?, Write metadata to file and Assign face to person (when the photo has unassigned faces), subject to their gates.
+- On any other photo, it acts on that photo only and adds Open photo, Open in… (when an [add-on](#open-a-photo-in-an-add-on) has a page), Find Similar, Why This Score?, Write metadata to file and Assign face to person (when the photo has unassigned faces), subject to their gates.
 - Culling one photo from the menu removes only that photo from the selection.
 - Not offered on touch-first devices (`hover: none` and `pointer: coarse`); use the Actions sheet there.
 
@@ -424,6 +424,22 @@ An AI tool can bring an edited copy of a photo into the library through the assi
 - The gallery marks an edit with ✨ **AI** at the top of its tile. ✨ is kept for what an AI made or picked.
 - An edit always joins its original's burst: the import puts it there and every later scan keeps it there, whatever its capture time. The gallery's Best of Burst shows whichever scores higher, the edit or the original, unless duplicate detection hides that one, you kept or rejected one of the two, or you already culled the burst.
 - On the photo page the burst strip lists the frames the gallery keeps first, then the AI edits, labelled ✨ **AI**, then the blinks it drops, labelled **BLINK**.
+
+### Photos made from others
+
+An add-on that merges photos, such as [facet-merge](ADDONS.md#facet-merge), tells Facet which photos it used. The page of the new photo then shows **Made from N photos**, and the page of each of those **Used to make N photos**. Click a picture to open it.
+
+- Such a photo stands alone: Facet does not hide it as a duplicate of the photos it was made from, nor put it in their burst, bracket or panorama, and **Culling** never offers it as a choice against them. If it was already in one of their groups when the add-on links it, it leaves the group at once, except a bracket or panorama you put it in yourself.
+- Facet scans the new photo at once when you may start scans from the viewer (`viewer.features.show_scan_button`), otherwise with the next scan.
+- Facet itself merges nothing.
+
+### Open a photo in an add-on
+
+**Open in…** hands a photo to an [add-on](ADDONS.md) that has a page of its own, for example to merge it. You find it on the photo page, in the context menu of a photo in the gallery, and on the brackets and panoramas in **Culling**. The page opens in a new tab with the path of the photo (for a set, of one of its photos) and the language of Facet.
+
+- It appears once an installed add-on names a page, and only where the **Add-ons** page in the user menu opens for you too.
+- An add-on whose page is on `localhost` opens only in a browser on the computer that runs it.
+- Facet starts no add-on: if the page does not load, start the add-on first.
 
 ### Assistant-pinned list
 

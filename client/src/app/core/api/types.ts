@@ -33,6 +33,9 @@ export type RelatedFilesResponse = components['schemas']['RelatedFilesResponse']
 /** One album containing a photo, as `GET /api/photo/albums` lists it. */
 export type PhotoAlbum = components['schemas']['PhotoAlbum'];
 
+/** The photos a photo was made from and the photos made from it (`GET /api/photo/made_from`). */
+export type MadeFromResponse = components['schemas']['MadeFromResponse'];
+
 export type LightroomImportResponse = components['schemas']['LightroomImportResponse'];
 
 export type LightroomManifest = components['schemas']['LightroomManifest'];
@@ -50,6 +53,14 @@ export type McpTokenCreated = components['schemas']['McpTokenCreated'];
 export type McpTokenList = components['schemas']['McpTokenList'];
 
 export type McpTokenRevoked = components['schemas']['McpTokenRevoked'];
+
+export type AddonItem = components['schemas']['AddonItem'];
+
+export type AddonPermission = AddonItem['permissions'][number];
+
+export type RefusedAddon = components['schemas']['RefusedAddon'];
+
+export type AddonList = components['schemas']['AddonList'];
 
 export type McpAccess = components['schemas']['McpAccess'];
 

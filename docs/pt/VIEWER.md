@@ -373,7 +373,7 @@ Clique em uma foto para abri-la. Para selecionar, pressione **Selecionar** na ba
 **Menu de contexto.** Clique com o botão direito em uma foto, ou dê foco a ela e pressione Shift+F10 / a tecla Menu.
 
 - Em uma foto dentro de uma seleção de várias fotos, atua sobre toda a seleção com as ações da barra (exceto Inverter e Selecionar todas), inclusive **Editar etiquetas**.
-- Em qualquer outra foto, atua apenas sobre ela e acrescenta Abrir foto, Encontrar semelhantes, Por que esta pontuação?, Gravar metadados no arquivo e Atribuir rosto à pessoa (quando a foto tem rostos sem atribuição), conforme as respectivas condições.
+- Em qualquer outra foto, atua apenas sobre ela e acrescenta Abrir foto, Abrir em… (quando um [complemento](#abrir-uma-foto-num-complemento) tem uma página), Encontrar semelhantes, Por que esta pontuação?, Gravar metadados no arquivo e Atribuir rosto à pessoa (quando a foto tem rostos sem atribuição), conforme as respectivas condições.
 - Fazer a triagem de uma só foto pelo menu retira da seleção apenas essa foto.
 - Não é oferecido em dispositivos de toque (`hover: none` e `pointer: coarse`); use ali a folha de Ações.
 
@@ -422,6 +422,22 @@ Uma ferramenta de IA pode trazer para a biblioteca uma cópia editada de uma fot
 - A galeria assinala uma edição com ✨ **IA** no topo da miniatura. ✨ fica reservado ao que uma IA criou ou escolheu.
 - Uma edição junta-se sempre à rajada do seu original: a importação coloca-a lá e cada análise seguinte mantém-na, seja qual for a hora de captura. «Melhor da rajada» mostra a de pontuação mais alta, a edição ou o original, salvo se a detecção de duplicatas a ocultar, se você tiver mantido ou rejeitado uma das duas ou se já tiver feito a triagem da rajada.
 - Na página da foto, a faixa da rajada mostra primeiro as fotos que a galeria mantém, depois as edições por IA, marcadas ✨ **IA**, e por fim os piscares que oculta, marcados **PISCOU**.
+
+### Fotos criadas a partir de outras
+
+Um complemento que junta fotos, como o [facet-merge](ADDONS.md#facet-merge), informa ao Facet quais fotos usou. A página da nova foto mostra então **Criada a partir de N fotos**, e a página de cada uma delas **Usada para criar N fotos**. Clique numa imagem para abri-la.
+
+- Uma foto assim fica sozinha: o Facet não a oculta como duplicata das fotos usadas para criá-la, nem a coloca na rajada, no bracketing ou na panorâmica delas, e a **Seleção** nunca a oferece como alternativa a elas. Se ela já estava em um dos grupos delas quando o complemento a vincula, sai dele na hora, exceto de um bracketing ou de uma panorâmica em que você mesmo a colocou.
+- O Facet analisa a nova foto logo em seguida se você puder iniciar análises no visualizador (`viewer.features.show_scan_button`); caso contrário, na próxima análise.
+- O Facet em si não junta nada.
+
+### Abrir uma foto num complemento
+
+**Abrir em…** entrega uma foto a um [complemento](ADDONS.md) que tem uma página própria, por exemplo para juntá-la. Está na página da foto, no menu de contexto de uma foto da galeria, e nos bracketings e panorâmicas da **Seleção**. A página abre numa nova aba com o caminho da foto (numa série, o de uma das fotos) e o idioma do Facet.
+
+- Aparece quando um complemento instalado indica uma página, e só onde a página **Complementos** do menu do usuário também abre para você.
+- Um complemento cuja página está em `localhost` só abre num navegador do computador que o executa.
+- O Facet não inicia nenhum complemento: se a página não carregar, inicie antes o complemento.
 
 ### Lista fixada pelo assistente
 

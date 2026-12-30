@@ -3557,6 +3557,12 @@ export interface I18nKeys {
       readonly badge: "photo_detail.ai_edit.badge";
       readonly badge_short: "photo_detail.ai_edit.badge_short";
     };
+    readonly made_from: {
+      readonly sources: "photo_detail.made_from.sources";
+      readonly sources_plural: "photo_detail.made_from.sources_plural";
+      readonly used_in: "photo_detail.made_from.used_in";
+      readonly used_in_plural: "photo_detail.made_from.used_in_plural";
+    };
     readonly delete: {
       readonly button_label: "photo_detail.delete.button_label";
       readonly confirm_title: "photo_detail.delete.confirm_title";
@@ -4179,6 +4185,7 @@ export interface I18nKeys {
       readonly update_photo_stack: "assistant_activity.tools.update_photo_stack";
       readonly unstack_photos: "assistant_activity.tools.unstack_photos";
       readonly import_ai_edit: "assistant_activity.tools.import_ai_edit";
+      readonly link_made_from: "assistant_activity.tools.link_made_from";
       readonly update_person: "assistant_activity.tools.update_person";
       readonly create_person: "assistant_activity.tools.create_person";
       readonly unassign_faces: "assistant_activity.tools.unassign_faces";
@@ -4667,6 +4674,47 @@ export interface I18nKeys {
     readonly show_members: "photo_annotations.show_members";
     readonly score: "photo_annotations.score";
     readonly reset: "photo_annotations.reset";
+  };
+  readonly addons: {
+    readonly title: "addons.title";
+    readonly help: "addons.help";
+    readonly guide: "addons.guide";
+    readonly off: "addons.off";
+    readonly refused_unlock: "addons.refused_unlock";
+    readonly refused_local: "addons.refused_local";
+    readonly load_failed: "addons.load_failed";
+    readonly empty: "addons.empty";
+    readonly version: "addons.version";
+    readonly may: "addons.may";
+    readonly permission: {
+      readonly photos_read: "addons.permission.photos_read";
+      readonly gps_write: "addons.permission.gps_write";
+      readonly dates_write: "addons.permission.dates_write";
+      readonly ratings_write: "addons.permission.ratings_write";
+      readonly tags_write: "addons.permission.tags_write";
+      readonly annotations_write: "addons.permission.annotations_write";
+      readonly made_from_write: "addons.permission.made_from_write";
+      readonly captions_write: "addons.permission.captions_write";
+      readonly albums_write: "addons.permission.albums_write";
+      readonly sets_write: "addons.permission.sets_write";
+    };
+    readonly open: "addons.open";
+    readonly open_in: "addons.open_in";
+    readonly tokens: "addons.tokens";
+    readonly no_token: "addons.no_token";
+    readonly locked: "addons.locked";
+    readonly needs_editor: "addons.needs_editor";
+    readonly token_for: "addons.token_for";
+    readonly token_once: "addons.token_once";
+    readonly capped: "addons.capped";
+    readonly outdated: "addons.outdated";
+    readonly revoke_title: "addons.revoke_title";
+    readonly revoke_message: "addons.revoke_message";
+    readonly gone: "addons.gone";
+    readonly gone_hint: "addons.gone_hint";
+    readonly gone_locked: "addons.gone_locked";
+    readonly refused_folders: "addons.refused_folders";
+    readonly badge: "addons.badge";
   };
 }
 
@@ -7813,6 +7861,10 @@ count_help
 member_position}
 ai_edit{badge
 badge_short}
+made_from{sources
+sources_plural
+used_in
+used_in_plural}
 delete{button_label
 confirm_title
 confirm_body
@@ -8346,6 +8398,7 @@ create_photo_stack
 update_photo_stack
 unstack_photos
 import_ai_edit
+link_made_from
 update_person
 create_person
 unassign_faces
@@ -8780,7 +8833,44 @@ shown_count
 show_scores
 show_members
 score
-reset}`;
+reset}
+addons{title
+help
+guide
+off
+refused_unlock
+refused_local
+load_failed
+empty
+version
+may
+open
+open_in
+tokens
+no_token
+locked
+needs_editor
+token_for
+token_once
+capped
+outdated
+revoke_title
+revoke_message
+gone
+gone_hint
+gone_locked
+refused_folders
+badge
+permission{photos_read
+gps_write
+dates_write
+ratings_write
+tags_write
+annotations_write
+made_from_write
+captions_write
+albums_write
+sets_write}}`;
 
 function expand(tree: string): I18nKeys {
   const root: Record<string, unknown> = {};

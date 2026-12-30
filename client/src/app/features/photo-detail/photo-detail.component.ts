@@ -9,6 +9,7 @@ import { LogicalReviewService, LogicalReviewAction, LogicalReviewWriteError } fr
 import { PhotoProvenanceComponent } from './photo-provenance.component';
 import { PhotoRelatedFilesComponent } from './photo-related-files.component';
 import { PhotoAlbumsComponent } from './photo-albums.component';
+import { PhotoMadeFromComponent } from './photo-made-from.component';
 import { TimelineFeedCache } from '../timeline/timeline-feed-cache.service';
 import { ContextHelpComponent } from '../../shared/components/context-help/context-help.component';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
@@ -59,6 +60,8 @@ import { CategoryLabelPipe } from '../../shared/pipes/category-label.pipe';
 import { DownloadIconPipe } from '../../shared/pipes/download-icon.pipe';
 import { PhotoSetKindIconPipe, PhotoSetKindLabelPipe } from '../../shared/pipes/photo-set-kind.pipe';
 import { SEQUENCE_KINDS_KEPT_WHOLE } from '../../shared/pipes/sequence-kind.pipe';
+import { AddonMenuComponent } from '../../shared/components/addon-menu/addon-menu.component';
+import { AddonsService } from '../../core/services/addons.service';
 import { EvOffsetPipe } from '../gallery/burst-culling.pipes';
 import {
   HISTOGRAM_PANEL_HEIGHT,
@@ -122,7 +125,8 @@ function inDetectedSet(photo: Photo): boolean {
 
 @Component({
   selector: 'app-photo-detail',
-  imports: [ControlPopoverComponent, PhotoCollectionSidebarComponent, ContextHelpComponent, PhotoProvenanceComponent, PhotoRelatedFilesComponent, PhotoAlbumsComponent, IsLensNamePipe,
+  imports: [ControlPopoverComponent, PhotoCollectionSidebarComponent, ContextHelpComponent, PhotoProvenanceComponent, PhotoRelatedFilesComponent, PhotoAlbumsComponent, PhotoMadeFromComponent, IsLensNamePipe,
+    AddonMenuComponent,
     StackNavigatorComponent,
     CdkTrapFocus,
     ZoomPanDirective,
@@ -270,6 +274,13 @@ function inDetectedSet(photo: Photo): boolean {
           </button>
         }
 
+        @if (addons.pages().length) {
+          <button mat-icon-button data-open-in class="max-sm:!h-11 max-sm:!w-11 pointer-coarse:!h-11 pointer-coarse:!w-11 max-[600px]:!hidden" [matMenuTriggerFor]="addonMenu.menu()"
+            [matTooltip]="I18N.addons.open_in | translate" [attr.aria-label]="I18N.addons.open_in | translate">
+            <mat-icon>extension</mat-icon>
+          </button>
+        }
+
         <!-- Declared outside their @if so both the inline buttons and the overflow menu can target them. -->
         <mat-menu #similarMenu="matMenu">
           <button mat-menu-item (click)="openSimilar(p, 'visual')">
@@ -290,6 +301,7 @@ function inDetectedSet(photo: Photo): boolean {
             <mat-icon>restart_alt</mat-icon> {{ I18N.photo.category_override.clear_action | translate }}
           </button>
         </mat-menu>
+        <app-addon-menu #addonMenu="addonMenu" [path]="p.path" />
         <mat-menu #socialMenu="matMenu">
           @for (preset of socialPresets(); track preset.key) {
             <button mat-menu-item (click)="downloadSocialCrop(p.path, preset.key)">
@@ -328,6 +340,9 @@ function inDetectedSet(photo: Photo): boolean {
             }
             @if (socialExportEnabled()) {
               <button mat-menu-item [matMenuTriggerFor]="socialMenu" [disabled]="downloading()"><mat-icon>crop</mat-icon> {{ I18N.photo_detail.social_crop | translate }}</button>
+            }
+            @if (addons.pages().length) {
+              <button mat-menu-item data-open-in-menu [matMenuTriggerFor]="addonMenu.menu()"><mat-icon>extension</mat-icon> {{ I18N.addons.open_in | translate }}</button>
             }
           </mat-menu>
       </div>
@@ -790,6 +805,8 @@ function inDetectedSet(photo: Photo): boolean {
             }
           }
 
+          <app-photo-made-from [photo]="p" (opened)="openSetMember($event)" />
+
           <!-- File details: metadata sources and related files, one open at a time -->
           <mat-accordion data-file-details displayMode="flat" class="block">
             <app-photo-provenance [photo]="p" />
@@ -827,6 +844,7 @@ export class PhotoDetailComponent extends PhotoDetailBase implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
+  protected readonly addons = inject(AddonsService);
   protected readonly store = inject(GalleryStore);
   private readonly dialog = inject(MatDialog);
   private readonly openDialog = injectLazyDialog();
