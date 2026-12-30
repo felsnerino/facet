@@ -11,6 +11,7 @@ local LrView = import 'LrView'
 
 local FacetJson = require 'FacetJson'
 local FacetCommon = require 'FacetCommon'
+local FacetExportedNames = require 'FacetExportedNames'
 local FacetMetadata = require 'FacetMetadata'
 
 local MANIFEST_VERSION = 2
@@ -563,13 +564,14 @@ local function burstDecisionFor(groupIndex, burstGroupId)
     return group
 end
 
-local function buildPlan(catalog, photos, index, groupIndex, preferences, progress, logger)
+local function buildPlan(catalog, photos, index, groupIndex, preferences, progress, logger, findExported)
     local plan = {
         entries = {},
         entryCount = 0,
         scoped = #photos,
         matched = 0,
         unmatched = 0,
+        unclear = 0,
         ratingWrites = 0,
         pickWrites = 0,
         conflicts = 0,
@@ -609,12 +611,19 @@ local function buildPlan(catalog, photos, index, groupIndex, preferences, progre
             local values = metadata and metadata[photo] or {}
             local catalogPath = values[METADATA_PATH]
             local mappedPath = mapToManifestPath(catalogPath, catalogPrefix, manifestPrefix)
+            local record = findRecord(index, mappedPath)
+            local unclear = false
+            if not record and findExported and mappedPath then
+                record, unclear, mappedPath = findExported(catalogPath, mappedPath)
+            end
             if not plan.sampleCatalogPath and catalogPath then
                 plan.sampleCatalogPath = catalogPath
                 plan.sampleMappedPath = mappedPath
             end
-            local record = findRecord(index, mappedPath)
-            if not record then
+            if unclear then
+                plan.unclear = plan.unclear + 1
+                logger.write(string.format('UNCLEAR %s -> %s', tostring(catalogPath), tostring(mappedPath)))
+            elseif not record then
                 plan.unmatched = plan.unmatched + 1
                 if logger.misses < LOGGED_MISS_LIMIT then
                     logger.misses = logger.misses + 1
@@ -1598,6 +1607,7 @@ local function presentSettingsDialog(context, preferences)
     properties.manifestPath = preferences.manifestPath
     properties.catalogPrefix = preferences.catalogPrefix
     properties.manifestPrefix = preferences.manifestPrefix
+    properties.exportedName = preferences.exportedName
     properties.scope = preferences.scope
     properties.overwrite = preferences.overwrite
     properties.debugLog = preferences.debugLog
@@ -1676,6 +1686,21 @@ local function presentSettingsDialog(context, preferences)
                 immediate = true,
             },
         },
+        viewFactory:static_text {
+            title = 'Only when Facet scanned exported copies with other file names. Example: export_{name}',
+        },
+        viewFactory:row {
+            viewFactory:static_text {
+                title = 'Name of the exported copies:',
+                alignment = 'right',
+                width = share 'facet_label_width',
+            },
+            viewFactory:edit_field {
+                value = bind 'exportedName',
+                width_in_chars = 44,
+                immediate = true,
+            },
+        },
         viewFactory:row {
             viewFactory:static_text {
                 title = 'Apply to:',
@@ -1750,6 +1775,7 @@ local function presentSettingsDialog(context, preferences)
     preferences.manifestPath = properties.manifestPath or ''
     preferences.catalogPrefix = properties.catalogPrefix or ''
     preferences.manifestPrefix = properties.manifestPrefix or ''
+    preferences.exportedName = properties.exportedName or ''
     preferences.scope = properties.scope
     preferences.overwrite = properties.overwrite and true or false
     preferences.debugLog = properties.debugLog and true or false
@@ -1831,6 +1857,10 @@ local function previewMessage(plan, manifest, index, preferences, collectionPlan
         string.format('MATCHED in the manifest:   %d', plan.matched),
         string.format('NOT FOUND in the manifest: %d', plan.unmatched),
     }
+    if plan.unclear > 0 then
+        lines[#lines + 1] = string.format(
+            'UNCLEAR, left alone (more than one original or copy fits): %d', plan.unclear)
+    end
     if index.collisions > 0 then
         lines[#lines + 1] = string.format(
             'Ambiguous by case only, matched by exact path alone: %d', index.collisions)
@@ -1933,6 +1963,9 @@ local function summaryMessage(plan, outcome, collectionOutcome, collectionsSkipp
         string.format('Kept as they are (already rated or flagged by hand): %d', plan.conflicts),
         string.format('Not found in the manifest: %d', plan.unmatched),
     }
+    if plan.unclear > 0 then
+        lines[#lines + 1] = string.format('Unclear, left alone: %d', plan.unclear)
+    end
     if outcome.failed > 0 then
         lines[#lines + 1] = string.format('Failed: %d', outcome.failed)
     end
@@ -2080,6 +2113,11 @@ local function run(context)
         LrDialogs.message(DIALOG_TITLE, manifestError, 'critical')
         return
     end
+    local exportedNameRule, ruleError = FacetExportedNames.parseRule(preferences.exportedName)
+    if ruleError then
+        LrDialogs.message(DIALOG_TITLE, ruleError, 'critical')
+        return
+    end
     local catalog = LrApplication.activeCatalog()
     local photos, scopeError = resolveScope(catalog, preferences.scope)
     if not photos then
@@ -2100,7 +2138,9 @@ local function run(context)
     local groupIndex = buildGroupIndex(manifest)
 
     local progress = makeProgressScope(context, 'Facet: reading Lightroom metadata')
-    local plan = buildPlan(catalog, photos, index, groupIndex, preferences, progress, logger)
+    local findExported = exportedNameRule
+        and FacetExportedNames.newFinder(catalog, manifest[FIELD_PHOTOS], exportedNameRule)
+    local plan = buildPlan(catalog, photos, index, groupIndex, preferences, progress, logger, findExported)
     progress:done()
     if plan.canceled then
         logger.write('CANCELED during preview')
@@ -2108,8 +2148,8 @@ local function run(context)
         return
     end
 
-    logger.write(string.format('PLAN matched=%d unmatched=%d ratings=%d flags=%d conflicts=%d',
-        plan.matched, plan.unmatched, plan.ratingWrites, plan.pickWrites, plan.conflicts))
+    logger.write(string.format('PLAN matched=%d unmatched=%d unclear=%d ratings=%d flags=%d conflicts=%d',
+        plan.matched, plan.unmatched, plan.unclear, plan.ratingWrites, plan.pickWrites, plan.conflicts))
 
     if plan.matched == 0 then
         logger.close()
@@ -2119,6 +2159,10 @@ local function run(context)
             .. 'The manifest stores the paths of the machine that scanned the photos. '
             .. 'Set the two path prefixes in the plug-in dialog so they match.%s',
             plan.scoped, pathHint(plan, index))
+        if plan.unclear > 0 then
+            message = message .. string.format(
+                '\n\nUnclear, more than one original or copy fits: %d', plan.unclear)
+        end
         if suggestedCatalogPrefix then
             message = message .. string.format(
                 '\n\nSuggested path prefixes:\n    Lightroom: %s\n    Facet: %s',

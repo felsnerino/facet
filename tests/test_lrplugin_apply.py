@@ -553,7 +553,7 @@ class TestPreviewMessageSurfacesCollisions:
         ])
         index = hooks.buildIndex(manifest)
         plan = lua.table_from({
-            'scoped': 1, 'matched': 0, 'unmatched': 1, 'ratingWrites': 0,
+            'scoped': 1, 'matched': 0, 'unmatched': 1, 'unclear': 0, 'ratingWrites': 0,
             'pickWrites': 0, 'conflicts': 0, 'unchanged': 0,
             'sampleCatalogPath': '/LIB/Img_1.JPG', 'sampleMappedPath': '/LIB/Img_1.JPG',
         }, recursive=True)
@@ -570,7 +570,7 @@ class TestPreviewMessageSurfacesCollisions:
         ])
         index = hooks.buildIndex(manifest)
         plan = lua.table_from({
-            'scoped': 1, 'matched': 1, 'unmatched': 0, 'ratingWrites': 1,
+            'scoped': 1, 'matched': 1, 'unmatched': 0, 'unclear': 0, 'ratingWrites': 1,
             'pickWrites': 0, 'conflicts': 0, 'unchanged': 0,
             'sampleCatalogPath': '/Lib/solo.jpg', 'sampleMappedPath': '/Lib/solo.jpg',
         }, recursive=True)
@@ -855,7 +855,7 @@ class TestApplyCollectionPlanSkippedOnCancel:
         assert hooks.shouldApplyCollectionPlan(outcome, collection_plan) is False
 
     def test_summary_reports_collections_skipped_by_cancel(self, hooks):
-        plan = {'unchanged': 0, 'conflicts': 0, 'unmatched': 0}
+        plan = {'unchanged': 0, 'conflicts': 0, 'unmatched': 0, 'unclear': 0}
         outcome = {'photosTouched': 1, 'ratingsSet': 1, 'picksSet': 0, 'failed': 0, 'canceled': True}
         # Before the fix, summaryMessage has no fourth parameter, so this
         # call either errors (arity) or the message never mentions the
@@ -864,7 +864,7 @@ class TestApplyCollectionPlanSkippedOnCancel:
         assert 'Collections were not created' in message
 
     def test_summary_omits_skip_line_when_collections_were_not_queued(self, hooks):
-        plan = {'unchanged': 0, 'conflicts': 0, 'unmatched': 0}
+        plan = {'unchanged': 0, 'conflicts': 0, 'unmatched': 0, 'unclear': 0}
         outcome = {'photosTouched': 1, 'ratingsSet': 1, 'picksSet': 0, 'failed': 0, 'canceled': True}
         message = hooks.summaryMessage(plan, outcome, None, False)
         assert 'Collections were not created' not in message
@@ -1804,7 +1804,7 @@ class TestPendingCorrectionsBanner:
         manifest = hooks.readManifest(str(path))
         index = hooks.buildIndex(manifest)
         plan = lua.table_from({
-            'scoped': 1, 'matched': 1, 'unmatched': 0, 'ratingWrites': 0,
+            'scoped': 1, 'matched': 1, 'unmatched': 0, 'unclear': 0, 'ratingWrites': 0,
             'pickWrites': 0, 'conflicts': 0, 'unchanged': 1,
         }, recursive=True)
         prefs = _preferences(lua)
@@ -1822,7 +1822,7 @@ class TestPreviewAndSummarySurfaceFieldsKeywordsRebuild:
         assert error is None
         index = hooks.buildIndex(manifest)
         plan = lua.table_from({
-            'scoped': 1, 'matched': 1, 'unmatched': 0, 'ratingWrites': 0,
+            'scoped': 1, 'matched': 1, 'unmatched': 0, 'unclear': 0, 'ratingWrites': 0,
             'pickWrites': 0, 'conflicts': 0, 'unchanged': 1,
         }, recursive=True)
         prefs = _preferences(lua, rebuildCollections=True)
@@ -1840,7 +1840,7 @@ class TestPreviewAndSummarySurfaceFieldsKeywordsRebuild:
         assert 'Collections to rebuild: 1 (skipped, partly outside selection: 1)' in message
 
     def test_summary_reports_field_keyword_and_rebuild_outcomes_including_failures(self, hooks):
-        plan = {'unchanged': 0, 'conflicts': 0, 'unmatched': 0}
+        plan = {'unchanged': 0, 'conflicts': 0, 'unmatched': 0, 'unclear': 0}
         outcome = {'photosTouched': 1, 'ratingsSet': 1, 'picksSet': 0, 'failed': 0, 'canceled': False}
         field_outcome = {'fieldsWritten': 4, 'photosTouched': 2, 'failed': 1}
         keyword_outcome = {'added': 3, 'removed': 1, 'photosTouched': 2, 'failed': 0}

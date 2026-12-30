@@ -15,7 +15,7 @@ local BOOLEAN_PREFERENCE_DEFAULTS = {
     'createCollections', 'writeMetadataFields', 'createKeywords', 'rebuildCollections',
 }
 
-local STRING_PREFERENCE_DEFAULTS = { 'manifestPath', 'catalogPrefix', 'manifestPrefix' }
+local STRING_PREFERENCE_DEFAULTS = { 'manifestPath', 'catalogPrefix', 'manifestPrefix', 'exportedName' }
 
 function FacetCommon.loadPreferences()
     local preferences = LrPrefs.prefsForPlugin()

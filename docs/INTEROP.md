@@ -125,9 +125,26 @@ It adds two **Library → Plug-in Extras** menu items:
 2. In the Library module, select the photos, then **Library → Plug-in Extras → Facet: Apply ratings and flags...**
 3. Point the dialog at `facet_manifest.json`. The path is remembered.
 4. **If Facet scanned on another machine, fill in the two path prefixes.** The manifest holds the scanning machine's paths (e.g. `/volume1/photos/...` on a NAS); Lightroom holds the desktop's (e.g. `Z:\photos\...`). Enter the Lightroom prefix and the Facet prefix for the same folder. Leave both empty if the paths agree. If they are wrong, nothing matches.
-5. Choose the scope: the selected photos (default) or the whole current folder.
-6. Press **Preview...**. **Nothing is written yet.** It shows how many photos matched, how many did not, and what it would set. If nothing matched, it shows a sample Lightroom path next to a sample manifest path so you can fix the prefixes.
-7. Press **Apply**. You can cancel during progress. A summary shows what was set, skipped and not found.
+5. **If Facet scanned exported copies with other file names, fill in "Name of the exported copies".** See [Exported copies](#exported-copies-with-other-file-names).
+6. Choose the scope: the selected photos (default) or the whole current folder.
+7. Press **Preview...**. **Nothing is written yet.** It shows how many photos matched, how many did not, and what it would set. If nothing matched, it shows a sample Lightroom path next to a sample manifest path so you can fix the prefixes.
+8. Press **Apply**. You can cancel during progress. A summary shows what was set, skipped and not found.
+
+#### Exported copies with other file names
+
+Facet can score the JPEGs you export while Lightroom keeps the originals. Give the export naming rule in **Name of the exported copies**; `{name}` stands for the name of the original without its extension.
+
+| Original | Exported copy | Rule |
+|---|---|---|
+| `2025/day/IMG_1.CR3` | `2025/day/export_IMG_1.jpg` | `export_{name}` |
+| `2025/day/IMG_1.CR3` | `2025/day/IMG_1-web.jpg` | `{name}-web` |
+| `2025/day/IMG_1.CR3` | `2025/day/IMG_1.jpg` | `{name}` |
+
+- The copies must lie in the same subfolders as the originals. The two path prefixes name the two top folders.
+- The extension does not matter. A number that Lightroom added (`export_IMG_1-2.jpg`) is accepted when there is no copy without a number.
+- A photo is **left alone** and counted as "unclear" when more than one original or copy fits, for example a RAW and a JPEG original with the same name. Tick the log option to get the list.
+- A photo whose path is in the manifest as it is matches first, without the rule.
+- **Export Lightroom State to Facet** does not use the rule: it writes the paths of the originals, which Facet does not know.
 
 **What it writes** (never to your image files):
 

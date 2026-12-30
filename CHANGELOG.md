@@ -4,6 +4,10 @@ All notable changes to Facet are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **The Lightroom plug-in matches exported copies that have other file names** ([Exported copies](docs/INTEROP.md#exported-copies-with-other-file-names)). Enter the naming rule, e.g. `export_{name}`, and ratings and flags for `export_IMG_1.jpg` reach `IMG_1.CR3`. A photo with more than one possible match is left alone and counted.
+
 ## [1.38.0] "Hors-champ" — 2026-12-30
 
 ### Added
